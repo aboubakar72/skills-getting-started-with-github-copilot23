@@ -112,6 +112,47 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 5000);
   }
 
+  function addParticipantToCard(activityName, email) {
+    const activityCard = Array.from(document.querySelectorAll(".activity-card"))
+      .find((card) => card.querySelector("h4")?.textContent === activityName);
+
+    if (!activityCard) {
+      return;
+    }
+
+    const participantsSection = activityCard.querySelector(".activity-participants");
+    const emptyMessage = participantsSection?.querySelector(".participants-empty");
+    let participantsList = participantsSection?.querySelector("ul");
+
+    if (!participantsList) {
+      participantsList = document.createElement("ul");
+      participantsSection?.appendChild(participantsList);
+    }
+
+    if (emptyMessage) {
+      emptyMessage.remove();
+    }
+
+    if (![...participantsList.children].some((item) => item.textContent === email)) {
+      const participant = document.createElement("li");
+      const participantEmail = document.createElement("span");
+      participantEmail.textContent = email;
+      participant.appendChild(participantEmail);
+      participantsList.appendChild(participant);
+    }
+
+    const availability = [...activityCard.querySelectorAll("p")]
+      .find((paragraph) => paragraph.textContent.startsWith("Availability:"));
+
+    if (availability) {
+      const match = availability.textContent.match(/(\d+) spots left/);
+      if (match) {
+        const spotsLeft = Math.max(0, Number(match[1]) - 1);
+        availability.innerHTML = `<strong>Availability:</strong> ${spotsLeft} spots left`;
+      }
+    }
+  }
+
   // Handle form submission
   signupForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -131,6 +172,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (response.ok) {
         signupForm.reset();
+        addParticipantToCard(activity, email);
         await fetchActivities();
         showMessage(result.message, "success");
       } else {
