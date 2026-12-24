@@ -102,6 +102,20 @@ section h3 {
   overflow-wrap: anywhere;
 }
 
+.activity-participants li::before {
+  content: "\2022";
+  flex: 0 0 auto;
+  margin-right: 8px;
+  color: #3949ab;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.activity-participants li span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .delete-participant-button {
   display: inline-flex;
   flex: 0 0 auto;
